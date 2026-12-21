@@ -15,13 +15,28 @@ def interval(x, stat=np.median, level: float = 95.0) -> tuple[float, float]:
     return tuple(float(v) for v in np.percentile(stat(x[draw], axis=1), [(100 - level) / 2, (100 + level) / 2]))
 
 
-def paired(old, new) -> dict:
-    """median of the paired differences new - old, its 95 % interval, the two-sided Wilcoxon signed-rank p and how many songs moved each way"""
-    from scipy.stats import wilcoxon
+def signed_rank(d) -> float:
+    """Exact two-sided Wilcoxon signed-rank p. Zeros are left out and tied sizes share their mean rank. scipy switches to a normal approximation when there
+    are zeros or ties, which is far off for one-sided data: 49 songs in the same direction give 1.1e-9 instead of 3.6e-15."""
+    from scipy.stats import rankdata
 
+    d = np.asarray(d, float)
+    d = d[d != 0]
+    ranks = np.rint(2 * rankdata(np.abs(d))).astype(int)        # doubled, so that mean ranks stay integers
+    total = int(ranks.sum())
+    ways = [1] + [0] * total                                    # ways[s]: how many of the 2^n sign patterns give the rank sum s
+    for r in ranks.tolist():
+        for s in range(total, r - 1, -1):
+            ways[s] += ways[s - r]
+    up = int(ranks[d > 0].sum())
+    return min(1.0, 2 * sum(ways[: min(up, total - up) + 1]) / 2 ** len(d))
+
+
+def paired(old, new) -> dict:
+    """median of the paired differences new - old, its 95 % interval, the exact signed-rank p and how many songs moved each way"""
     d = np.asarray(new, float) - np.asarray(old, float)
     d = d[np.isfinite(d)]
-    p = float(wilcoxon(d, zero_method="wilcox", method="auto").pvalue) if (d != 0).any() else 1.0
+    p = signed_rank(d)
     return {"n": len(d), "median": float(np.median(d)), "ci": interval(d), "mean": float(d.mean()), "mean_ci": interval(d, np.mean), "p": p,
             "down": int((d < 0).sum()), "same": int((d == 0).sum()), "up": int((d > 0).sum())}
 

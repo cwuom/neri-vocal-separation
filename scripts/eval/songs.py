@@ -43,8 +43,11 @@ def main() -> None:
     dev = torch.device("cuda")
     parts = lambda m: ("duality", "bs1297") if m.startswith("fuse:") else m.split("+")
     single = sorted({s for m in a.models for s in parts(m)})
-    nets = {k: build(k, dev) for k in single}
-    for k, (net, *_rest) in nets.items():
+    nets = {}
+    for k in single:                                       # only one model at a time stays on the GPU
+        net, *_rest = nets[k] = build(k, dev)
+        net.to("cpu")
+        torch.cuda.empty_cache()
         print(k, f"{sum(p.numel() for p in net.parameters()) / 1e6:.0f} M parameters, window {_rest[1] / SR:.1f} s", flush=True)
 
     def outputs(mix):

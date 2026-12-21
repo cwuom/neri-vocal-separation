@@ -64,3 +64,19 @@ def test_judge_sees_what_was_done_to_the_accompaniment():
     assert keep[1000] < -5 and abs(keep[250]) < 0.5 and abs(keep[4000]) < 0.5
     same = Judge(44100)(acc, acc, voc)["light"]
     assert same["missing"] < 1e-3 and same["extra"] < 1e-3
+
+
+def test_signed_rank_is_exact_with_zeros_and_ties():
+    """n songs that all move the same way have p = 2 / 2^n; a song without a difference must not change that, and tied sizes are counted by enumeration"""
+    import itertools
+    import pathlib
+    import sys
+
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "repro"))
+    from stats import signed_rank
+
+    assert signed_rank([0.0, *range(1, 50)]) == 2 / 2 ** 49
+    d = [1.0, -1.0, 2.0, 2.0, 3.0]                             # ranks 1.5, 1.5, 3.5, 3.5, 5; the negative ones add up to 1.5
+    ranks = (1.5, 1.5, 3.5, 3.5, 5)
+    low = sum(sum(r for r, on in zip(ranks, pick) if on) <= 1.5 for pick in itertools.product((0, 1), repeat=5))
+    assert signed_rank(d) == 2 * low / 2 ** 5

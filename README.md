@@ -66,7 +66,7 @@ python scripts/train/reproduce_v5.py
 The figures need no GPU and no audio, except the spectrograms:
 
 ```bash
-python repro/figures/quality.py && python repro/figures/method.py && python repro/figures/system.py
+python repro/figures/quality.py && python repro/figures/method.py && python repro/figures/system.py && python repro/figures/stages.py
 ```
 
 ## Folders
@@ -96,7 +96,7 @@ cmake -S android/stft -B build/stft && cmake --build build/stft && ctest --test-
 ## Known limits
 
 - Where the voice is loud and the instruments are soft, the accompaniment of the Ultra tier still has small leftovers and gaps. Teachers with four to ten times the computation have them too, only fewer.
-- `nvs-p-v5` leaves a little more energy where only the voice sounds than `nvs-p-v4`: 1.2 dB more between 100 and 2000 Hz, 3.1 dB between 2 and 4 kHz, 3.7 dB above. It is still 26 to 27 dB below the voice.
+- `nvs-p-v5` leaves a little more energy where only the voice sounds than `nvs-p-v4`: 1.2 dB more between 100 and 2000 Hz, 3.1 dB between 2 and 4 kHz, 3.7 dB above. On the clips it is 26 to 27 dB below the voice, on whole songs about 19 to 22 dB. How audible that is was not tested.
 - Rap and heavily processed or chopped vocals sometimes stay in the accompaniment.
 - Without the vocals a song is quieter, by about 4.7 dB in passages with a prominent voice. That is easily heard as a thinner accompaniment.
 - Evaluation is mostly English pop and rock. The blind test had one listener.

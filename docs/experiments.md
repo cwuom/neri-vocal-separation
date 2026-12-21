@@ -62,7 +62,7 @@ How to read it:
 | E68 | Blind test, `e60` against `nvs-p-v4`, one listener | 10 wins, 0 losses, 2 ties |
 | E70, E72 | NPU attention | A kernel that keeps one whole small problem in on-chip memory: band attention 108 to 55 ms, a whole window about 12 % faster |
 | E71 | The same recipe without ShareAlike tracks | GTSinger and M4Singer are CC BY-NC-SA, so FMA tracks under CC BY-SA must not be in the same training. Stages after `mhh` were trained again: `e60c`, within 0.03 dB of `e60` on every listening measure. This is `nvs-p-v5` |
-| E73 | A loss on the complex error of sustained partials | No difference to the control run with the same number of steps. Relaxing the hole penalty keeps 0.1 dB more of the instruments and leaves as much more voice in. Neither passed |
+| E73 | A loss on the complex error of sustained partials | No difference to the control run with the same number of steps. Set to 20 % of the main gradient at the output, the new loss had only about 9 % at the masks and hardly fell in training. Relaxing the hole penalty keeps 0.1 dB more of the instruments and leaves as much more voice in. Neither passed |
 | E77 | Why v5 sounds better | See [report.md](report.md) |
 
 ## Lessons that are not tied to this model

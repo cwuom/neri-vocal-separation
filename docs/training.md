@@ -187,7 +187,7 @@ Expected on the 14 validation songs for `e60c`: vocal SDR 11.630 dB, 295 leaked 
 All figures of the report are drawn from `repro/results/`, no GPU needed:
 
 ```bash
-python repro/figures/quality.py && python repro/figures/method.py && python repro/figures/system.py
+python repro/figures/quality.py && python repro/figures/method.py && python repro/figures/system.py && python repro/figures/stages.py
 ```
 
 ## 6. Export

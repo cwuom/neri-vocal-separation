@@ -1,6 +1,6 @@
 """Figures on separation quality. Reads repro/results, writes docs/figures.
 
-  python repro/figures/quality.py [test notes ratio bands]
+  python repro/figures/quality.py [test notes notes_test ratio bands]
 """
 from __future__ import annotations
 
@@ -191,5 +191,5 @@ def bands(source: str = "clips61") -> None:
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ("test", "notes", "ratio", "bands"):
+    for name in sys.argv[1:] or ("test", "notes", "notes_test", "ratio", "bands"):
         globals()[name]()
