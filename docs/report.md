@@ -6,7 +6,9 @@ Technical report, version 1.0, 22 December 2026. Code, track lists, logs and raw
 
 A karaoke mode plays the song minus its vocals. What the listener hears is therefore the error of the separator, laid bare in the accompaniment. Our previous on-device model, `nvs-p-v4`, had two audible faults: held piano, guitar and string notes became weaker and fluttered while someone sang, and the treble of the accompaniment went dull on sibilants. We trained `nvs-p-v5` from the same public pruned Mel-Band RoFormer with the same structure, size and amount of computation. Five things changed: labels from two teachers, dry studio vocals with exact answers, a pair of penalties for lost partials and for extra energy, a loss on the worst 5 % of level errors, and a last stage on real songs that trains only the output heads below 2 kHz.
 
-On the 50 test songs of MUSDB18-HQ, missing accompaniment fell from 3.67 to 2.57 dB, and did so in every song (median change −1.06 dB, 95 % interval −1.19 to −0.93). Treble loss during sibilants fell from 6.26 to 2.42 dB. Of the held notes under the voice, 9 % instead of 15 % lose half their power or more (median song; 45 of 47 songs better). Mean vocal SDR rose by only 0.10 dB, to 10.90 dB. The cost is more energy left where the voice dominates: 1.5 dB more below 2 kHz and about 3 dB more above, at 19 to 22 dB below the voice. In a blind test, one listener, who also directs this project, preferred `e60` to `nvs-p-v4` in 10 of 12 self-chosen songs, with two ties. `e60` is an earlier model made with the same recipe from slightly different data. The released model itself has not been in a blind test.
+We tested on the 50 test songs of MUSDB18-HQ. Where the accompaniment is too soft, it is now 2.57 dB too soft on average instead of 3.67 dB, and this improved in every song (median change −1.06 dB, 95 % interval −1.19 to −0.93). In a fixed set of time-frequency cells that hold a steady note under the voice, the share that is weakened by 3 dB or more fell from 15.1 to 9.0 % (median song; better in 45 of 47). Where the voice dominates the treble, as in sibilants, treble loss fell from 6.26 to 2.42 dB. Mean vocal SDR rose by only 0.10 dB, to 10.90 dB. The cost is more energy left where the voice dominates: 1.5 dB more between 100 Hz and 2 kHz, 2.7 dB more from 2 to 4 kHz and 3.3 dB more from 4 to 10 kHz (medians), which puts it 19 to 22 dB below the voice.
+
+In a blind test, one listener, who also directs this project, preferred `e60` to `nvs-p-v4` in 10 of 12 self-chosen songs, with two ties. `e60` is an earlier model made with the same recipe; its training still included tracks under a ShareAlike licence that were removed for `nvs-p-v5`. The released model itself has not been in a blind test.
 
 ## 1. The problem
 
@@ -18,12 +20,12 @@ The network estimates the vocals $`\hat v`$ of a mix $`x = v + a`$. The accompan
 
 Every error in the vocals appears in the accompaniment with the opposite sign and at the same absolute size. There, the loud voice that could mask it is gone. We look at two kinds of error:
 
-- **Extra energy:** the output is louder than the true accompaniment. The usual cause is voice that was not removed: a faint singer, or a hiss on consonants.
-- **Missing energy:** the output is softer. The usual cause is instrument that was taken for voice. Held notes get weaker with every syllable and recover in between, much like a compressor driven by the voice. We call the rapid part of it *flutter*.
+- **Extra energy:** the output is louder than the true accompaniment. This happens when voice is not removed: a faint singer, or a hiss on consonants.
+- **Missing energy:** the output is softer. This happens when instruments are removed together with the voice. Held notes get weaker with every syllable and recover in between, much like a compressor driven by the voice. We call the rapid part of it *flutter*.
 
-Both are stand-ins. With $`R = \hat A - A`$ the error of the accompaniment in one spectral bin, the change in energy there is $`|\hat A|^2 - |A|^2 = 2\,\mathrm{Re}(R\overline{A}) + |R|^2`$. Leftover voice in opposite phase therefore lowers the level, and leftover voice in phase can hide a loss. A level alone does not say what caused it.
+Both are stand-ins. With $`R = \hat A - A`$ the error of the accompaniment in one spectral bin, the change in energy there is $`|\hat A|^2 - |A|^2 = 2\,\mathrm{Re}(R\overline{A}) + |R|^2`$. Leftover voice in opposite phase therefore lowers the level (as long as $`|R| < 2|A|`$), and leftover voice in phase can hide a loss. A level alone does not say what caused it.
 
-SDR adds both into one number per song, dominated by loud passages. It cannot say which kind of error is there, or whether it is concentrated on a few notes. A piano partial 20 dB below the voice contributes 1 % of the power; losing it completely barely moves the score, however audible it is. Section 5 therefore measures the two kinds of error separately.
+SDR compares the total squared error of the waveform with the energy of the voice, in one number per song. It cannot say which kind of error is there, or whether it is concentrated on a few notes. A piano partial 20 dB below the voice has 1 % of its power. At a vocal SDR of 11 dB the error already has 8 %, so losing that partial completely for as long as the voice sounds would cost about 0.5 dB, and losing it now and then far less. Section 5 therefore measures the two kinds of error separately.
 
 ## 2. Model and deployment
 
@@ -54,9 +56,9 @@ From band 44 upwards, neighbouring bands are merged in pairs before the attentio
 | GTSinger [4], M4Singer [5] | 1,706 recordings, 64 h | Exact: dry vocals mixed with an accompaniment without vocals | CC BY-NC-SA 4.0 |
 | MUSDB18-HQ [6], training part | 86 songs, 5.3 h | Exact: true stems | Non-commercial |
 
-**Two teachers.** FMA tracks have no stems, so larger models provide the answers. Duality [7] rarely takes an instrument for a voice, but is less accurate. BS-RoFormer 1297 [8] scores 0.55 dB more, but on the validation songs it removes instruments in 3.4 % of the seconds without vocals (Duality: 1.6 %). We average their complex spectra below 4 kHz, use only the second one above 7 kHz, and move linearly from one rule to the other in between. The result is then faded to silence in every quarter second in which either teacher is more than 50 dB below the mix (full level from −35 dB; one slot of margin on both sides). The code is [`nvs/fuse.py`](../nvs/fuse.py).
+**Two teachers.** FMA tracks have no stems, so larger models provide the answers. Duality [7] rarely takes an instrument for a voice, but is less accurate. On the 14 validation songs, the mean vocal SDR of BS-RoFormer 1297 [8] is 0.55 dB higher, but it removes instruments in 3.4 % of the seconds without vocals (Duality: 1.6 %). We average their complex spectra below 4 kHz, use only the second one above 7 kHz, and move linearly from one rule to the other in between. The result is then faded to silence in every quarter second in which either teacher is more than 50 dB below the mix (full level from −35 dB; one slot of margin on both sides). The code is [`nvs/fuse.py`](../nvs/fuse.py).
 
-**Licences.** GTSinger and M4Singer are ShareAlike, and so are 2,742 of the FMA training tracks, under a different ShareAlike licence. We did not want to rely on one set of weights satisfying two different ShareAlike licences, so these FMA tracks are dropped whenever a list is read. This is a precaution, not legal advice. It concerns FMA only; it does not settle the open questions about the second teacher, whose file has no licence statement and whose training data is not documented.
+**Licences.** GTSinger and M4Singer are ShareAlike. The training part of our FMA list first held another 2,742 tracks under a different ShareAlike licence. We did not want to rely on one set of weights satisfying two such licences, so these tracks are now dropped whenever a list is read, which leaves the 8,014 of the table. The earlier model `e60` of the listening test still used them. This is a precaution, not legal advice. It concerns FMA only; it does not settle the open questions about the second teacher, whose file has no licence statement and whose training data is not documented.
 
 **Where exact answers are used.** A teacher makes the same kind of mistake the student should unlearn. The penalties of Section 4.2 are therefore computed only where the true accompaniment is known. We did not run an experiment that isolates the effect of this choice.
 
@@ -68,7 +70,7 @@ From band 44 upwards, neighbouring bands are merged in pairs before the attentio
 
 **Figure 2.** How the weights were made. Every arrow passes on weights. `mean70` to `no23c` are also points where changes are scaled down or left out without any training.
 
-Weight arithmetic does much of the work here. If $`\theta_0`$ are the weights before a stage and $`\theta_1`$ those after it, we often keep $`\theta_0 + c\,(\theta_1 - \theta_0)`$ with $`c < 1`$. This shrinks the whole change evenly; it does not pick out the good part of it. In our runs a smaller step often gave back SDR while keeping most of the gain in level errors. We chose the factors by measuring, and cannot say which part of a change was responsible. Three examples:
+Weight arithmetic does much of the work here. If $`\theta_0`$ are the weights before a stage and $`\theta_1`$ those after it, we often keep $`\theta_0 + c\,(\theta_1 - \theta_0)`$ with $`0 \le c < 1`$. This shrinks the whole change evenly; it does not pick out the good part of it. In our runs a smaller step often gave back SDR while keeping most of the gain in level errors. We chose the factors by measuring, and cannot say which part of a change was responsible. Three examples:
 
 - `mean70` keeps 70 % of the mean change of three runs that differ in their data.
 - `d80c` keeps 80 % of the change of `e45c_dip`. In the first version of this stage (before the ShareAlike tracks were removed) that raised validation SDR by 0.075 dB and kept 87 % of the gain in level errors. The factor was chosen on the same 14 validation songs.
@@ -86,19 +88,19 @@ All signals are first brought to the same loudness per window. $`A`$ and $`\hat 
 \ell = \frac{\mathrm{Re}\big((A - \hat A)\,\overline{A}\big)}{|A|^2}, \qquad L_\text{hole} = \mathrm{mean}\ \min\big(\max(\ell - 0.15,\,0),\ 1.5\big).
 ```
 
-It is relative to the partial itself, so a soft piano note counts as much as a loud one. It looks at one phase direction. Leftover voice at a right angle to the instrument does not reduce the loss; leftover voice that happens to be in phase does. So $`\ell`$ is not strictly the share of the instrument that was removed.
+It is relative to the partial itself, so a soft piano note counts as much as a loud one. It looks at one phase direction. Leftover voice at a right angle to the instrument does not change $`\ell`$. Leftover voice that happens to be in phase lowers it, and can lower the loss. So $`\ell`$ is not strictly the share of the instrument that was removed.
 
 *Example.* A partial has $`|A| = 1`$, and the model removes 40 % of it. Then $`\ell = 0.4`$ and the loss is 0.25. If the model instead leaves in some voice at a right angle to $`A`$ so that $`|\hat A| = 1`$ again, the level looks perfect, but $`\ell`$ is still 0.4.
 
-**Spill.** With $`L_\text{hole}`$ alone the model learns to remove less of everything. The counterpart punishes the accompaniment for being more than 3 dB too loud:
+**Spill.** With $`L_\text{hole}`$ alone the model learns to remove less of everything. The counterpart punishes an accompaniment that is too loud:
 
 ```math
 L_\text{spill} \propto \sum \max\Big(10\log_{10}\frac{|\hat A|^2 + f}{|A|^2 + f} - 3,\ 0\Big),
 ```
 
-where $`f`$ is the power 50 dB below the loudest bin of the frame. Being added to both sides, it keeps bins far below that level from counting unless the output rises above it.
+where $`f`$ is the power 50 dB below the loudest bin of the frame. Being added to both powers, it makes very soft bins count less. There is no hard limit below which a bin is ignored.
 
-**Worst level errors.** Which error should be trained away? We compared six measures with scores for 33 short excerpts, each in five or six versions. The scores came from an audio language model (gpt-6.3-astra) that did not know which version it heard, not from people. The level error of the worst 5 % of cells, a cell being a third of an octave by 23 ms, agreed best: rank correlation within an excerpt −0.74 [−0.79, −0.68], against −0.30 [−0.45, −0.13] for the total error. Two caveats apply. Two of the versions had already been trained on this measure, and it was not checked on a separate set of excerpts. We train on it directly:
+**Worst level errors.** Which error should be trained away? We compared six measures with scores for 33 short excerpts, each in five or six versions. The scores came from an audio language model (gpt-6.3-astra) that did not know which version it heard, not from people. The level error of the worst 5 % of cells, a cell being a third of an octave by 23 ms, agreed best. For each excerpt we subtracted the mean over its versions from scores and measures, then computed the Spearman correlation over all excerpts together: −0.74 [−0.79, −0.68], against −0.30 [−0.45, −0.13] for the total error (95 % intervals from redrawing excerpts). Two caveats apply. Two of the versions had already been trained on this measure, and it was not checked on a separate set of excerpts. We train on it directly:
 
 ```math
 L_\text{dip} = \mathrm{mean}_{\text{worst }5\,\%}\ \Big|10\log_{10}\frac{\hat E + f}{E + f}\Big| ,
@@ -120,7 +122,7 @@ for each extra loss L with share w:        # 0.5 pre-emphasis, 0.5 penalties, 1.
 backpropagate push through the model
 ```
 
-$`|\cdot|`$ is the Euclidean norm over all samples of one window. The scale is a constant for the backward pass, and a loss that is zero adds nothing. The two penalties and the quiet-place loss share one gradient and one share of 0.5. A share of 1.0 means that this loss pushes the *output* as hard as the main loss. How much of that push reaches the weights is another matter: in a later experiment 20 % at the output became about 9 % at the masks ([E73](experiments.md)).
+$`|\cdot|`$ is the Euclidean norm over all samples of one window. The scale is a constant for the backward pass, and a loss without a gradient adds nothing. The two penalties and the quiet-place loss share one gradient and one share of 0.5. A share of 1.0 means that this loss pushes the *output* as hard as the main loss. How much of that push reaches the weights is another matter: in a later experiment 20 % at the output became about 9 % at the masks ([E73](experiments.md)).
 
 ### 4.3 Real songs in the last stage
 
@@ -130,7 +132,7 @@ Mixes made from separate recordings lack what makes real songs hard: shared reve
 w = \max\Big(0,\ 1 - 10\,\frac{\sum|T - D|^2}{\sum|T|^2 + \sum|D|^2}\Big) \quad\text{for 100 Hz to 2 kHz, else } 0,
 ```
 
-summed over 3 bins × 5 frames, and the answer is $`w\,T + (1-w)\,C`$. The more the teachers disagree, the closer the answer is to the model's own output. From $`w = 0`$ on, it is exactly that: "do not change". On average the trust between 100 Hz and 2 kHz was 0.35. Only the 24 output heads whose bands end below 2 kHz are trained. The masks above are thus left as they were in this last stage; the earlier stages did change them.
+summed over 3 bins × 5 frames, and the answer is $`w\,T + (1-w)\,C`$. The more the teachers disagree, the closer the answer is to $`C`$. At $`w = 0`$ it is $`C`$ itself, which tells the model to stay as it is; other cells and losses can still move it. Where both teachers are silent, a small constant in the denominator makes $`w = 1`$, so the answer is silence. On average the trust between 100 Hz and 2 kHz was 0.35. Only the 24 output heads whose bands end below 2 kHz are trained. The masks above are thus left as they were in this last stage; the earlier stages did change them.
 
 ### 4.4 Course of the training
 
@@ -148,15 +150,15 @@ All runs together took 5.5 hours on one RTX 5070 Ti.
 - **Clips:** 61 excerpts of 12 s from 24 accompaniments. 28 excerpts come from the 14 MUSDB18-HQ validation songs. The other 33 are our own mixes: dry vocals of two singers held out from training over 10 held-out FMA tracks in which the first teacher hears no voice, with the vocals −6 to 15 dB relative to the backing ([`soft_set.py`](../scripts/data/soft_set.py)). These clips were used throughout development to compare candidates, so results on them describe; they do not confirm.
 - **Validation:** the 14 validation songs, for comparing stages.
 
-**The song is the unit.** Seconds, cells and clips of one song are not independent, so each measure is first reduced to one number per song. For every song we take the difference between the two models and report the median of these differences. Its 95 % interval comes from redrawing the songs 20,000 times (percentile bootstrap); it covers the choice of songs, not the randomness of training or of our choices during development. *p* is a separate, exact two-sided Wilcoxon signed-rank test; songs without a difference are left out. It uses the sizes of the differences, so it can disagree with a count of better and worse songs. The *p* values in the tables are not corrected for multiple tests; those in Figure 4 are, over its four panels (Holm). The code is [`repro/stats.py`](../repro/stats.py).
+**The song is the unit.** Seconds, cells and clips of one song are not independent, so for the comparisons in Sections 5.2 and 5.3 each measure is first reduced to one number per song. For every song we take the difference between the two models and report the median of these differences. Where we pool seconds or cells instead, we say so. Its 95 % interval comes from redrawing the songs 20,000 times (percentile bootstrap); it covers the choice of songs, not the randomness of training or of our choices during development. *p* is a separate, exact two-sided Wilcoxon signed-rank test; songs without a difference are left out. It ranks the differences by size and tests whether they are symmetric about zero, so it can disagree with a count of better and worse songs. The *p* values in the tables are not corrected for multiple tests; those in Figure 4 are, over its four panels (Holm). The code is [`repro/stats.py`](../repro/stats.py).
 
 The measures in the table of Section 5.2 are:
 
 | Measure | Definition |
 |---|---|
 | Missing, added energy | Spectrum of 4096 points, hop 1024, in 512 mel bands, in dB. Frames in which the voice sounds; cells in which the true or the estimated accompaniment is above a fixed low threshold. *Missing* is the mean depth of the cells that are too soft, *added* the mean height of those that are too loud |
-| Treble loss, treble added | Energy between 6 and 16 kHz per frame, only in frames where the voice is louder there than the accompaniment and within 30 dB of its own maximum. Mean of the negative and of the positive part of the level error |
-| Local error | Error energy relative to the accompaniment in every quarter second with vocals; the 95th percentile, i.e. the edge of the worst 5 %. Negative, because the error is below the accompaniment. Not the same as $`L_\text{dip}`$ |
+| Treble loss, treble added | Energy between 6 and 16 kHz per frame, only in frames where the voice is louder there than the accompaniment and within 30 dB of its own maximum. Mean of the negative and of the positive part of the level error. These frames are mostly expected to be sibilants, but any other treble of the voice counts as well |
+| Local error | Error energy relative to the accompaniment in every quarter second with vocals; the 95th percentile, i.e. the edge of the worst 5 %. Negative when the error is softer than the accompaniment. Not the same as $`L_\text{dip}`$ |
 | SDR, cSDR | $`10\log_{10}(\sum v^2 / \sum(v - \hat v)^2)`$ over the whole song and both channels; the median of the same over 1 s pieces |
 | Instruments removed | Whole seconds in which the true voice is 60 dB or more below the accompaniment, and the share of them in which the model's vocals are within 20 dB of it ("louder": within 10 dB). The thresholds are numbers, not results of a listening test |
 
@@ -166,15 +168,15 @@ The measures in the table of Section 5.2 are:
 
 | | `nvs-p-v4` | `nvs-p-v5` | Median change per song [95 % interval] | Better in | *p* |
 |---|---|---|---|---|---|
-| Missing accompaniment (dB, lower is better) | 3.671 | 2.565 | −1.06 [−1.19, −0.93] | 50 | 1.8 × 10⁻¹⁵ |
-| Treble loss during sibilants (dB, lower is better) | 6.261 | 2.415 | −3.72 [−4.36, −3.31] | 49, 1 equal | 3.6 × 10⁻¹⁵ |
+| Missing energy (dB, lower is better) | 3.671 | 2.565 | −1.06 [−1.19, −0.93] | 50 | 1.8 × 10⁻¹⁵ |
+| Treble loss under vocal treble (dB, lower is better) | 6.261 | 2.415 | −3.72 [−4.36, −3.31] | 49, 1 equal | 3.6 × 10⁻¹⁵ |
 | Vocal SDR, whole song (dB) | 10.802 | 10.903 | +0.064 [0.029, 0.099] | 38 | 2.5 × 10⁻⁶ |
 | Vocal cSDR, median of songs (dB) | 10.637 | 10.770 | +0.049 [0.019, 0.102] | 36, 2 equal | 0.0003 |
-| Local error, worst 5 % (dB, lower is better) | −9.625 | −9.784 | −0.066 [−0.144, 0.000)¹ | 32 | 0.0007 |
+| Local error, worst 5 % (dB, lower is better) | −9.625 | −9.784 | −0.066 [−0.144, −0.00002] | 32 | 0.0007 |
 | **Added energy (dB, lower is better)** | 1.655 | 1.803 | **+0.154 [0.135, 0.181]** | **3** | 6.6 × 10⁻¹² |
-| **Treble added during sibilants (dB, lower is better)** | 0.640 | 0.702 | **+0.041 [0.026, 0.050]** | **8** | 5 × 10⁻⁷ |
+| **Treble added under vocal treble (dB, lower is better)** | 0.640 | 0.702 | **+0.041 [0.026, 0.050]** | **8** | 5 × 10⁻⁷ |
 
-Model columns are means over the 50 songs, except cSDR (median). ¹ The upper end is −0.00002, so the interval just touches zero.
+Model columns are means over the 50 songs, except cSDR (median). For the local error the interval ends just short of zero.
 
 | All 3,067 seconds without vocals, pooled | `nvs-p-v4` | `nvs-p-v5` |
 |---|---|---|
@@ -185,11 +187,11 @@ Model columns are means over the 50 songs, except cSDR (median). ¹ The upper en
 
 **Figure 4.** `nvs-p-v5` minus `nvs-p-v4` for each of the 50 test songs, sorted. Blue dots are improvements, red crosses are losses. Line and band: median and its 95 % bootstrap interval. *p*: exact Wilcoxon signed-rank test, Holm-corrected over the four panels.
 
-The change has a clear direction. In every song the missing energy gets less deep, by about 1.1 dB, and in almost every song the added energy grows, by about 0.15 dB. SDR improves in most songs but only slightly. The rare removal of instruments without any voice does not change.
+The change has a clear direction. In every song the missing energy gets less deep, by about 1.1 dB, and in almost every song the added energy grows, by about 0.15 dB. SDR improves in most songs but only slightly. Seconds without vocals in which instruments are removed are rare with both models: 4 s fewer by the first criterion, 1 s more by the stricter one.
 
 ### 5.3 Sustained notes under the voice
 
-This measure was built for the complaint itself. In the *true* accompaniment we look for held notes: a cell is one frequency bin (21.5 Hz) over 20 frames (200 ms), between 108 and 1787 Hz. It must stand out as a peak (≥ 6 dB above the median of the four bins on either side), be steady (standard deviation ≤ 2 dB) and lie within 40 dB of the loudest cell of its 10 s block. The choice never depends on a model, so both versions are judged on the same cells. A cell counts as overlapped when the voice in it is louder than −10 dB relative to the accompaniment, and as weakened when the output is at least 3 dB too soft, i.e. has lost half its power. *Flutter* is the standard deviation, over the 20 frames of the cell, of the level difference between output and truth in dB; the true accompaniment scores 0. All definitions are in [`nvs/notes.py`](../nvs/notes.py).
+This measure was built for the complaint itself. In the *true* accompaniment we look for held notes: a cell is one frequency bin (21.5 Hz) over 20 frames (200 ms), between 108 and 1787 Hz. It must stand out as a peak (≥ 6 dB above the median of the four bins on either side), be steady (standard deviation ≤ 2 dB) and lie within 40 dB of the loudest cell of its 10 s block. The choice never depends on a model, so both versions are judged on the same cells. A cell counts as overlapped when the voice in it is louder than −10 dB relative to the accompaniment, and as weakened when the output is at least 3 dB too soft, i.e. has lost about half its power or more. A note is not a cell: one note usually gives several cells, one per partial and per 200 ms. Where we write "held notes" for short, we count cells. *Flutter* is the standard deviation, over the 20 frames of the cell, of the level difference between output and truth in dB; the true accompaniment scores 0. All definitions are in [`nvs/notes.py`](../nvs/notes.py).
 
 ![Sustained notes](figures/sustained_notes.png)
 
@@ -199,9 +201,9 @@ This measure was built for the complaint itself. In the *true* accompaniment we 
 |---|---|---|---|---|---|---|
 | Weakened, overlapped (%) | 18.4 | 12.5 | 9.0 | −5.72 points [−6.69, −4.46] | 23 / 1 / 0 | 2.4 × 10⁻⁷ |
 | Flutter, overlapped (dB) | 3.75 | 3.12 | 2.17 | −0.29 [−0.49, −0.19] | 24 / 0 / 0 | 1.2 × 10⁻⁷ |
-| Weakened, no voice (%) | 0.0 | 0.0 | 0.0 | 0 | 0 / 24 / 0 | |
+| Weakened, voice ≥ 30 dB softer (%) | 0.0 | 0.0 | 0.0 | 0 | 0 / 24 / 0 | |
 
-Where the voice is absent, hardly any held note is weakened, by any model. The two groups of cells differ in more than the voice, so this is a comparison, not proof of the cause. On the 10 accompaniments from FMA, the first two rows improve by 5.3 points and 0.40 dB, in all 10. Going by the medians in the table, `nvs-p-v5` closes 63 % of the gap to the teacher in the first row and 40 % in the second one.
+Where the voice is at least 30 dB softer than the accompaniment, the median share of weakened cells is zero for all three models. The two groups of cells differ in more than the voice, so this is a comparison, not proof of the cause. On the 10 accompaniments from FMA, the first two rows improve by 5.3 points and 0.40 dB, in all 10. Going by the medians in the table, `nvs-p-v5` closes 63 % of the gap to the teacher in the first row and 40 % in the second one.
 
 **Whole test songs.** The clips were used during development. The 50 test songs were not, so the same measure on them is the real check. Three songs have fewer than 20 overlapped cells and are left out; two of them have none.
 
@@ -213,12 +215,12 @@ Where the voice is absent, hardly any held note is weakened, by any model. The t
 |---|---|---|---|---|---|---|---|---|
 | Weakened, overlapped (%) | 16.6 | 15.1 | 9.0 | 12.9 | 7.1 | −5.00 points [−5.97, −3.81] | 45 / 1 / 1 | 5.7 × 10⁻¹⁴ |
 | Flutter, overlapped (dB) | 3.82 | 3.65 | 3.17 | 3.07 | 2.27 | −0.40 [−0.48, −0.32] | 47 / 0 / 0 | 1.4 × 10⁻¹⁴ |
-| Weakened, no voice (%) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4 / 41 / 2 | 0.56 |
+| Weakened, voice ≥ 30 dB softer (%) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4 / 41 / 2 | 0.56 |
 | **Excess energy, 100 to 2000 Hz (dB re voice)** | −23.7 | −23.4 | −22.2 | −25.8 | −23.2 | **+1.50 [1.01, 1.75]** | **5 / 0 / 42** | 2.1 × 10⁻¹¹ |
 | **Excess energy, 2 to 4 kHz (dB re voice)** | −22.4 | −22.0 | −19.5 | −25.0 | −22.3 | **+2.67 [2.40, 2.96]** | **1 / 0 / 46** | 4.3 × 10⁻¹⁴ |
 | **Excess energy, 4 to 10 kHz (dB re voice)** | −22.9 | −22.5 | −19.4 | −27.6 | −22.6 | **+3.29 [2.87, 3.59]** | **0 / 0 / 47** | 1.4 × 10⁻¹⁴ |
 
-The result of the clips holds on songs the model was never adjusted to. In the first row `nvs-p-v5` closes about three quarters of the gap between `nvs-p-v4` and the teacher 1297, and is better than its other teacher, Duality, in 34 of 47 songs. In flutter it closes about one third. The price holds as well, and it is not small: above 2 kHz, `nvs-p-v5` leaves 3 dB more than `nvs-p-v4` and also more than either teacher. Section 5.5 defines excess energy.
+The result of the clips holds on songs the model was never adjusted to. In the first row `nvs-p-v5` closes about three quarters of the gap between `nvs-p-v4` and the teacher 1297, and is better than its other teacher, Duality, in 34 of 47 songs. In flutter it closes about one third. The price holds as well, and it is not small: between 2 and 10 kHz, `nvs-p-v5` leaves about 3 dB more than `nvs-p-v4` and also more than either teacher. Excess energy is defined in Section 5.5.
 
 As a check on the missing energy of Section 5.2, whose cells differ between models, we also measured the energy that is missing in a fixed set of bins: all those between 100 Hz and 16 kHz in which the voice is above −10 dB relative to the accompaniment. Its share of the accompaniment energy there falls from 30.6 to 25.9 % (median of 50 songs; change −5.1 points, better in 47).
 
@@ -228,7 +230,7 @@ As a check on the missing energy of Section 5.2, whose cells differ between mode
 
 **Figure 7.** Clips. (a) Share of weakened held notes and (b) mean flutter against the voice-to-accompaniment ratio inside the cell. Means over songs with 95 % bootstrap intervals. (c) Distribution of the level error in all overlapped cells together, so that accompaniments with more held notes weigh more.
 
-As long as the voice is at least 15 dB softer than the instrument, fewer than 1 % of the notes are weakened. Then damage grows with the voice in all three models:
+In the ranges where the voice is at least 15 dB softer than the instrument, the mean share of weakened cells is below 1 %. In all three models it is higher the louder the voice is:
 
 | Voice relative to the accompaniment in the cell | `nvs-p-v4` | `nvs-p-v5` | Teacher |
 |---|---|---|---|
@@ -245,11 +247,13 @@ Panel (c) shows an asymmetry that averages hide. Of the 5,083 overlapped cells, 
 
 **Figure 8.** Clips, third-octave bands, medians over songs with 95 % bootstrap intervals. (a) Accompaniment energy missing where the voice overlaps it. (b) Excess energy where the voice is at least 10 dB louder than the accompaniment.
 
+*Excess energy* is $`\sum \max(|\hat A|^2 - |A|^2,\ 0) / \sum |V|^2`$ over all bins of a band in which the voice $`V`$ is at least 10 dB louder than the accompaniment and within 50 dB of its loudest bin. *Missing* energy is $`\sum \max(|A|^2 - |\hat A|^2,\ 0) / \sum |A|^2`$ over the bins in which the voice is above −10 dB relative to the accompaniment and the accompaniment is within 60 dB of its loudest bin. Neither is the *added* or *missing energy* of Section 5.2, which averages decibels per cell.
+
 Panel (b) is the price. Relative to `nvs-p-v4`, excess energy in voice-dominated bins grows by 1.2 dB [0.8, 1.4] between 100 and 2000 Hz, 3.1 dB [2.4, 4.1] between 2 and 4 kHz, and 3.7 dB [2.3, 4.4] between 4 and 10 kHz. On these clips it stays 26 to 27 dB below the voice; on whole songs only 19 to 22 dB (Section 5.3). Whether it is audible in the accompaniment was not tested. Excess energy is a stand-in for leftover voice: it cannot tell voice from any other added sound.
 
 ![Spectrograms](figures/spectrogram.png)
 
-**Figure 9.** Two passages picked by a fixed rule among songs with at least 50 overlapped cells: left, the song whose improvement is closest to the median; right, the one with the largest improvement. (a, b) True accompaniment. (c to h) Output minus truth, blue too weak, red too strong. The percentages cover all clips of the song, not only the 5 s shown.
+**Figure 9.** Two passages, picked by a fixed rule. Among the songs with at least 50 overlapped cells: left, the one whose drop in weakened cells is closest to the median; right, the one with the largest drop. Within each song: the clip with the most overlapped cells, and its 5 s with the most of them. (a, b) True accompaniment. (c to h) Output minus truth, blue too weak, red too strong. The percentages cover all clips of the song, not only the 5 s shown.
 
 ### 5.6 What each stage contributes
 
@@ -261,7 +265,7 @@ Panel (b) is the price. Relative to `nvs-p-v4`, excess energy in voice-dominated
 
 **Figure 11.** (a) Votes on 12 songs. (b) The same votes against the difference in vocal SDR of each excerpt.
 
-One listener compared `e60` with `nvs-p-v4` on 12 songs, one 12 s excerpt each. For every excerpt the original accompaniment and the two versions, named A and B, could be switched without a gap and repeated at will. The question was which version the listener preferred; "equally good", "equally bad" and "no difference" counted as ties. Two boxes could be ticked for either version: voice left over, and instruments dull, fluttering or thin.
+One listener compared `e60` with `nvs-p-v4` on 12 songs, one 12 s excerpt each. For every excerpt the original accompaniment and the two versions, named A and B, could be switched while playing and repeated at will. The question was which version the listener preferred; "equally good", "equally bad" and "no difference" counted as ties. Two boxes could be ticked for either version: voice left over, and instruments dull, fluttering or thin.
 
 - **Excerpts.** In six songs the position was random. In the other six it was where the two versions differ most, whichever is better. Both halves came out the same: five wins and one tie.
 - **Hiding.** Loudness was matched to within 0.02 LU, all files had the same length, size and format without tags, and `e60` was A in six trials and B in six. The key was not opened before the answers were in.
@@ -273,7 +277,7 @@ What this does **not** show:
 
 - `e60` is not the released model. It used FMA tracks under CC BY-SA; the stages after `mhh` were then trained again without them. On the clips, medians of our level measures differ by at most 0.03 dB between the two, but nobody has compared them blind.
 - One listener, who also directs this project and had heard earlier versions, and 12 songs of this listener's choice. The versions were hidden, but the wish for a better model was not. The result says little about other people or genres.
-- The player had flaws, found afterwards: a click or a small jump could occur when switching. They did not favour either version, but 10 wins is exactly the limit of the rule.
+- The player had flaws, found afterwards: a click or a small jump in time could occur when switching. Its code treats A and B alike, but we have not checked whether the flaws were equally audible with both versions. Ten wins is exactly the limit of the rule.
 - The excerpts were rendered on a PC, not by the phone runtime.
 
 Panel (b) is worth a look: in three of the ten wins, vocal SDR had not improved at all.
@@ -288,28 +292,28 @@ Panel (b) is worth a look: in three of the ten wins, vocal SDR had not improved 
 
 **Figure 13.** OnePlus 15. (a) NPU time by operator before and after the new attention kernel (`nvs-p-v2` weights). (b) Network time in three alternating rounds (`e60` weights). (c) Distance between the output on the phone and the 32-bit PyTorch output for one window each of three public clips (`nvs-p-v5`).
 
-Band attention consists of 384 small problems per call (48 time steps, 8 heads), each with 52 queries and 52 keys (Section 2). The stock kernels spend most of their time moving data for them. The new kernel gives each thread one whole problem, loads it into on-chip memory once, and prefetches the next. Band attention drops from 108 to 55 ms, a window from 524 to 456 ms (13 %). In the three windows of panel (c), the output of the 8-bit CPU version differs from the 32-bit one by an error 38 to 40 dB below the vocals, that of the 16-bit NPU version by one 64 to 65 dB below. That is small next to the error of the model itself, which on average is 11 dB below the vocals. It is a check on three windows, not a listening test.
+Band attention consists of 384 small problems per call (48 time steps, 8 heads), each with 52 queries and 52 keys (Section 2). The stock kernels spend most of their time moving data for them. The new kernel gives each thread one whole problem, loads it into on-chip memory once, and prefetches the next. With the weights of `nvs-p-v2`, band attention drops from 108 to 55 ms. In a separate run with the weights of `e60`, the network time of a window drops from 524 to 456 ms (13 %). In the three windows of panel (c), the output of the 8-bit CPU version differs from the 32-bit one by an error 38 to 40 dB below the vocals, that of the 16-bit NPU version by one 64 to 65 dB below. For a rough comparison: on the 50 test songs the error of the model itself is 11 dB below the vocals on average. This is a check on three windows, not a listening test.
 
 On phones with SME but without SME2, a rewritten packing step gives byte-identical results with 7.3 % fewer cycles on one thread. With four threads we measured no reliable difference.
 
 ## 6. Why it may sound better
 
-The listener chose `e60`, and the measurements are of `nvs-p-v5`, which is nearly the same model. Together they suggest an explanation:
+The listening test compared `e60` with `nvs-p-v4`; the test songs compare `nvs-p-v5` with `nvs-p-v4`. On the clips, the medians of our level measures are nearly the same for `e60` and `nvs-p-v5`. If that also holds for the 12 excerpts, which we have not measured for `nvs-p-v5`, four observations fit together:
 
-1. **What got better matches what was criticised.** The only fault the listener ticked was "dull, fluttering or thin", three times, always for the old model. Treble loss, weakened held notes and flutter, the measures closest to those words, all shrink.
-2. **It got better nearly everywhere.** Missing energy is less deep in all 50 test songs, and held notes improve in 45 of the 47 in which they can be measured (Figure 6). An improvement in a few songs only would have been easy to miss in 12 excerpts.
-3. **What got worse was not criticised.** More energy is left where the voice is loud. The listener never ticked "voice left over". This says that it did not bother this listener in these excerpts, not that it cannot be heard. In a karaoke mode the user's own voice may cover some of it; we have not tested that.
-4. **SDR hardly shows it.** The gain is 0.1 dB, because the notes in question carry little energy.
+1. **What got better matches what was criticised.** The only fault the listener ticked was "dull, fluttering or thin", three times, always for `nvs-p-v4`. Treble loss, weakened held notes and flutter, the measures closest to those words, all shrink.
+2. **It got better nearly everywhere.** Missing energy is less deep in all 50 test songs. In the 47 songs with at least 20 overlapped cells, fewer cells are weakened in 45 and flutter shrinks in all (Figure 6). An improvement in a few songs only would have been easy to miss in 12 excerpts.
+3. **What got worse was not ticked.** More energy is left where the voice is loud, but the box "voice left over" stayed empty. We do not know whether the listener noticed any. In a karaoke mode the user's own voice may cover some of it; we have not tested that.
+4. **SDR hardly shows it.** Mean vocal SDR rose by 0.10 dB. We did not measure which part of that comes from held notes.
 
-This explanation agrees with the data; the data do not prove it. The test compared two complete models, in which all of these measures moved together, so it cannot say which one decided the votes. Leftover voice can also fill part of a hole, so not all of the gain in level has to be better preserved instruments.
+This is an explanation that fits the data, not one that the data prove. The test compared two complete models that differ in many ways, so it cannot say which difference decided the votes. Leftover voice can also fill part of a hole, so not all of the gain in level has to be better preserved instruments.
 
 ## 7. Limits
 
 **Of the model**
 
-- More energy is left where the voice dominates, most of all above 2 kHz: about 3 dB more than in `nvs-p-v4`, and more than in either teacher (Section 5.3). Listeners who care more about a trace of voice than about full instruments may prefer `nvs-p-v4`.
+- More energy is left where the voice dominates, most of all between 2 and 10 kHz: about 3 dB more than in `nvs-p-v4`, and more than in either teacher (Section 5.3). Listeners who care more about a trace of voice than about full instruments may prefer `nvs-p-v4`.
 - Flutter is reduced, not gone. On the clips the teacher, with about ten times the computation, reaches 2.2 dB where we reach 3.1 dB.
-- A chopped, sampled voice can be taken for a synthesizer and stay in completely.
+- A chopped, sampled voice can stay in completely, above all when it sounds like an instrument.
 - Several further attempts to reduce flutter at the same cost failed ([E61 to E67, E73](experiments.md)). We do not know whether that is a limit of the size of the model or of our training.
 
 **Of the evidence**
@@ -329,7 +333,7 @@ There are three levels, and they need different things.
 | | Needs | Where |
 |---|---|---|
 | Draw the figures and recompute the statistics | This repository only, no GPU, no audio (Figure 9 needs the audio of two clips) | [`repro/figures`](../repro/figures), [`repro/stats.py`](../repro/stats.py), [`repro/results`](../repro/results) |
-| Measure the models again | MUSDB18-HQ, the released weights, a CUDA GPU | [`scripts/eval`](../scripts/eval) |
+| Measure the models again | MUSDB18-HQ, a CUDA GPU and the PyTorch checkpoints. The app's release holds `nvs-p-v5` and `nvs-p-v4` only in the formats of the phone, so the checkpoints have to be trained first; the public base and both teachers are downloads. The 33 mixed clips also need the FMA and dry-vocal recordings | [`scripts/eval`](../scripts/eval) |
 | Train the model again | All downloads of [training.md](training.md), about 8 hours on an RTX 5070 Ti once the data is prepared (5.5 of them training) | [`scripts/train/reproduce_v5.py`](../scripts/train/reproduce_v5.py) |
 
 [training.md](training.md) lists every download with its checksum, the steps that prepare the data, and the settings of every stage. [`repro/lists`](../repro/lists) holds the track lists. The weights of `nvs-p-v5` and `nvs-p-v4` are in the releases `vocal-separation-v4` and `-v3` of the app, with their checksums in the manifest of each release. `e60` is not published. The votes of the listening test are in [`blind_test.json`](../repro/results/blind_test.json) without titles, because the songs are the listener's own and cannot be shared.

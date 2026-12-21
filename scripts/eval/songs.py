@@ -51,14 +51,17 @@ def main() -> None:
         print(k, f"{sum(p.numel() for p in net.parameters()) / 1e6:.0f} M parameters, window {_rest[1] / SR:.1f} s", flush=True)
 
     def outputs(mix):
+        """yields (name, vocals) one by one; finished vocals wait in main memory, or a long song with many models does not fit on the GPU"""
         est = {}
         for k, (net, fn, size, step, batch) in nets.items():
             net.to(dev)
             with torch.inference_mode():
-                est[k] = overlap_add(fn, mix, size, step, batch)
+                est[k] = overlap_add(fn, mix, size, step, batch).cpu()
             net.to("cpu")
             torch.cuda.empty_cache()
-        return {m: fuse(est["duality"], est["bs1297"], mix, m[5:]) if m.startswith("fuse:") else sum(est[s] for s in parts(m)) / len(parts(m)) for m in a.models}
+        for m in a.models:
+            v = [est[s].to(dev) for s in parts(m)]
+            yield m, fuse(*v, mix, m[5:]) if m.startswith("fuse:") else sum(v) / len(v)
 
     dirs = musdb_dirs(a.set)
     clean = Clean(dev)
@@ -80,7 +83,7 @@ def main() -> None:
         power = lambda w: w[:, :k].square().mean(0).reshape(-1, SR).mean(1)
         pv, pm = power(voc), power(acc)
         q = (pm > 1e-6) & (pv < pm * 1e-6)
-        for m, est in outputs(mix).items():
+        for m, est in outputs(mix):
             b, l = clean(mix - est, acc, voc)
             gap = 10 * torch.log10(hf(mix - est) / ha)[sib]
             c = chunk_sdr(*(t.float().cpu().numpy() for t in (est, voc, mix - est, acc)))
