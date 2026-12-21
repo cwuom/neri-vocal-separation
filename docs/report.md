@@ -73,8 +73,8 @@ From band 44 upwards, neighbouring bands are merged in pairs before the attentio
 Weight arithmetic does much of the work here. If $`\theta_0`$ are the weights before a stage and $`\theta_1`$ those after it, we often keep $`\theta_0 + c\,(\theta_1 - \theta_0)`$ with $`0 \le c < 1`$. This shrinks the whole change evenly; it does not pick out the good part of it. In our runs a smaller step often gave back SDR while keeping most of the gain in level errors. We chose the factors by measuring, and cannot say which part of a change was responsible. Three examples:
 
 - `mean70` keeps 70 % of the mean change of three runs that differ in their data.
-- `d80c` keeps 80 % of the change of `e45c_dip`. In the first version of this stage (before the ShareAlike tracks were removed) that raised validation SDR by 0.075 dB and kept 87 % of the gain in level errors. The factor was chosen on the same 14 validation songs.
-- `no23c` leaves out the change of layers 2 and 3. When the change of one group of layers was added at a time, these two brought sung phrases back without a gain in our other measures ([E52](experiments.md)).
+- `d80c` keeps 80 % of everything that changed between `mean70` and `e45c_dip`. In the first version of this stage (before the ShareAlike tracks were removed) that raised validation SDR by 0.075 dB and kept 87 % of the gain in level errors. The factor was chosen on the same 14 validation songs.
+- `no23c` puts layers 2 and 3 back to their state in `mean70`. When the change of one group of layers was added at a time, these two brought sung phrases back without a gain in our other measures ([E52](experiments.md)). In the final run the effect was small (Section 5.6).
 
 ### 4.2 Losses
 
@@ -257,7 +257,34 @@ Panel (b) is the price. Relative to `nvs-p-v4`, excess energy in voice-dominated
 
 ### 5.6 What each stage contributes
 
-*The table and the figure of this section (Figure 10) are still being computed.*
+![Stages](figures/stages.png)
+
+**Figure 10.** Measurements on the 14 validation songs after every stage. The blue line leads to the release; squares are steps of weight arithmetic without training. Gray dots are runs that enter only through an average (unlabelled: the three runs behind `mean70`). (a) Mean level errors. (b) Weakened cells and excess energy, medians of the 13 songs with at least 20 overlapped cells. (c) Leaked phrases and mean vocal SDR. Lower left is better in (a) and (b), upper left in (c).
+
+| Stage | Weakened (%) | Missing (dB) | Treble loss (dB) | Added (dB) | Excess < 2 kHz (dB) | Excess 2 to 4 kHz (dB) | Excess > 4 kHz (dB) | Leaked half seconds | Vocal SDR (dB) |
+|---|---|---|---|---|---|---|---|---|---|
+| Public base | 16.0 | 4.37 | 6.78 | 1.59 | −24.9 | −22.9 | −26.0 | 357 | 11.34 |
+| `mean70` | 13.2 | 4.02 | 6.16 | 1.52 | −24.6 | −23.8 | −24.7 | 274 | 11.52 |
+| `mhh` | 7.7 | 3.71 | 5.74 | 1.62 | −22.7 | −20.8 | −23.3 | 353 | 11.47 |
+| `e45c_dip` | 6.8 | 2.63 | 2.06 | 1.84 | −22.1 | −18.8 | −19.5 | 624 | 11.46 |
+| `d80c` | 7.7 | 2.86 | 2.89 | 1.75 | −22.8 | −19.7 | −20.9 | 508 | 11.53 |
+| `e46c_l0` | 6.4 | 2.68 | 2.07 | 1.79 | −22.9 | −20.1 | −19.5 | 306 | 11.58 |
+| `no23c` | 6.8 | 2.77 | 2.44 | 1.74 | −22.9 | −20.4 | −20.5 | 299 | 11.60 |
+| **`e60c`** = `nvs-p-v5` | 7.9 | 2.88 | 2.44 | 1.68 | −23.4 | −20.4 | −20.5 | 295 | 11.63 |
+| `nvs-p-v4` | 14.2 | 4.17 | 6.51 | 1.58 | −24.9 | −24.2 | −25.5 | 365 | 11.47 |
+
+*Leaked half seconds* counts phrases of the voice that stay audible: half-second cells in which the leftover voice lifts the accompaniment by more than 0.9 dB, summed over four window positions ([`leaked_phrases.py`](../scripts/eval/leaked_phrases.py)). There are about 40,000 cells. More than half of the leaked ones come from a single song in every row, so these counts are rough: `e60c` has 70 fewer than `nvs-p-v4`, with a 95 % interval from 233 fewer to 25 more (whole songs redrawn). The bounds of the excess bands are 100 Hz and 10 kHz.
+
+**How to read this.** We used these 14 songs to choose stages and factors, so the numbers are too favourable; the independent test is in Sections 5.2 and 5.3. No stage was repeated with another random seed. The stages also build on each other. The table shows what happened in this order, not what one loss would do alone. The changes below are medians of the differences per song. The raw values are in [`repro/results`](../repro/results); [`merge_stages.py`](../repro/merge_stages.py) collects them.
+
+- **`mean70`, better labels and dry vocals.** The only step that improves nearly everything at once: missing energy −0.31 dB and SDR +0.15 dB, both in all 14 songs, and 2.7 points fewer weakened cells in 12 of 13. Excess energy rises a little, by 0.3 to 1.2 dB.
+- **`mhh`, the largest step for held notes.** Weakened cells fall by 6.9 points, in all 13 songs. Most of the price at low frequencies appears here too: excess energy rises by 2.2 dB below 2 kHz and 2.0 dB from 2 to 4 kHz. Two runs are averaged in it. `e38_adv`, with the penalties and the discriminator, goes further in both directions (6.1 % weakened, −21.9 dB excess below 2 kHz). `e43_gap` has no such penalty, only windows on which the second teacher is at least 2 dB better than the student, and still reaches 8.7 %. So the penalties are not the only cause of the gain.
+- **`e45c_dip`, the worst level errors.** Missing energy falls by 1.0 dB and treble loss by 4.1 dB, in all 14 songs. Weakened cells fall by only another 1.7 points. In the same step, excess energy above 4 kHz rises by 3.4 dB. The gain and the price in the treble arrive together. Leaked half seconds jump from 353 to 624.
+- **`d80c`, a fifth of the way back.** A little of everything is returned: 0.9 points more weakened cells, 0.6 to 1.0 dB less excess energy, 116 fewer leaked half seconds, 0.06 dB more SDR.
+- **`e46c_l0` and `no23c`, fresh windows without the change of layers 2 and 3.** Level errors and SDR end up slightly better than in `d80c`. Leaked half seconds fall from 508 to 306 with the fresh windows. Putting layers 2 and 3 back changes little here (299), whereas in the first version of these stages it had removed about 100 of 408.
+- **`e60c`, real songs.** This step goes the other way. Weakened cells rise by 1.6 points in all 13 songs and missing energy by 0.11 dB in all 14, while excess energy below 2 kHz falls by 0.55 dB in all 13 and SDR rises by 0.04 dB. Leaked half seconds stay where they are (295). Above 2 kHz nothing changes, because those output heads are not trained.
+
+Judged by held notes alone, `no23c` would have been the better model to release. We kept the last stage because in its first version (`e60`) our listener preferred the cleaner result, while the audio language model preferred the fuller one ([E60](experiments.md)). That is one person's choice between two faults, not a measurement.
 
 ### 5.7 Blind listening
 

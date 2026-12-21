@@ -1,0 +1,366 @@
+{
+ "v4": {
+  "cells": 39846,
+  "heard": 365,
+  "heard_pct": 0.916,
+  "more_than_reference": 0,
+  "interval_95": [
+   0.0,
+   0.0
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 28,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 2,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 1,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 64,
+   "Traffic Experiment - Sirens": 19,
+   "Triviul - Angelsaint": 250,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "base": {
+  "cells": 39846,
+  "heard": 357,
+  "heard_pct": 0.896,
+  "more_than_reference": -8,
+  "interval_95": [
+   -49.0,
+   27.049999999999955
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 27,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 12,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 1,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 47,
+   "Traffic Experiment - Sirens": 17,
+   "Triviul - Angelsaint": 252,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "ab6_new": {
+  "cells": 39846,
+  "heard": 323,
+  "heard_pct": 0.811,
+  "more_than_reference": -42,
+  "interval_95": [
+   -210.05,
+   74.0
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 28,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 1,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 89,
+   "Traffic Experiment - Sirens": 27,
+   "Triviul - Angelsaint": 177,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "ab6_dry": {
+  "cells": 39846,
+  "heard": 186,
+  "heard_pct": 0.467,
+  "more_than_reference": -179,
+  "interval_95": [
+   -506.525,
+   -3.0
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 22,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 1,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 0,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 67,
+   "Traffic Experiment - Sirens": 8,
+   "Triviul - Angelsaint": 87,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "ab6_local": {
+  "cells": 39846,
+  "heard": 246,
+  "heard_pct": 0.617,
+  "more_than_reference": -119,
+  "interval_95": [
+   -382.05,
+   28.049999999999955
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 28,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 1,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 0,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 76,
+   "Traffic Experiment - Sirens": 17,
+   "Triviul - Angelsaint": 123,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "mean70": {
+  "cells": 39846,
+  "heard": 274,
+  "heard_pct": 0.688,
+  "more_than_reference": -91,
+  "interval_95": [
+   -269.0,
+   2.0
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 28,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 1,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 66,
+   "Traffic Experiment - Sirens": 17,
+   "Triviul - Angelsaint": 161,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "e38_adv": {
+  "cells": 39846,
+  "heard": 427,
+  "heard_pct": 1.072,
+  "more_than_reference": 62,
+  "interval_95": [
+   6.0,
+   137.57499999999993
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 30,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 1,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 1,
+   "Leaf - Summerghost": 2,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 81,
+   "Traffic Experiment - Sirens": 53,
+   "Triviul - Angelsaint": 258,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "e43_gap": {
+  "cells": 39846,
+  "heard": 372,
+  "heard_pct": 0.934,
+  "more_than_reference": 7,
+  "interval_95": [
+   -85.525,
+   110.52499999999998
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 0,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 1,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 3,
+   "Meaxic - Take A Step": 0,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 61,
+   "Traffic Experiment - Sirens": 19,
+   "Triviul - Angelsaint": 288,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "mhh": {
+  "cells": 39846,
+  "heard": 353,
+  "heard_pct": 0.886,
+  "more_than_reference": -12,
+  "interval_95": [
+   -74.05,
+   24.0
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 4,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 3,
+   "Meaxic - Take A Step": 0,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 65,
+   "Traffic Experiment - Sirens": 25,
+   "Triviul - Angelsaint": 256,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "e45c_dip": {
+  "cells": 39846,
+  "heard": 624,
+  "heard_pct": 1.566,
+  "more_than_reference": 259,
+  "interval_95": [
+   10.475000000000001,
+   543.5749999999999
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 27,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 3,
+   "Meaxic - Take A Step": 4,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 118,
+   "Traffic Experiment - Sirens": 83,
+   "Triviul - Angelsaint": 389,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "d80c": {
+  "cells": 39846,
+  "heard": 508,
+  "heard_pct": 1.275,
+  "more_than_reference": 143,
+  "interval_95": [
+   3.4750000000000014,
+   312.0
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 27,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 2,
+   "Meaxic - Take A Step": 2,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 83,
+   "Traffic Experiment - Sirens": 61,
+   "Triviul - Angelsaint": 333,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "e46c_l0": {
+  "cells": 39846,
+  "heard": 306,
+  "heard_pct": 0.768,
+  "more_than_reference": -59,
+  "interval_95": [
+   -174.575,
+   29.524999999999977
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 7,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 2,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 79,
+   "Traffic Experiment - Sirens": 19,
+   "Triviul - Angelsaint": 198,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "no23c": {
+  "cells": 39846,
+  "heard": 299,
+  "heard_pct": 0.75,
+  "more_than_reference": -66,
+  "interval_95": [
+   -224.0,
+   28.09999999999991
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 26,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 1,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 76,
+   "Traffic Experiment - Sirens": 19,
+   "Triviul - Angelsaint": 176,
+   "Young Griffo - Pennies": 0
+  }
+ },
+ "e60c": {
+  "cells": 39846,
+  "heard": 295,
+  "heard_pct": 0.74,
+  "more_than_reference": -70,
+  "interval_95": [
+   -233.0,
+   25.09999999999991
+  ],
+  "per_song": {
+   "ANiMAL - Rockshow": 26,
+   "Actions - One Minute Smile": 0,
+   "Alexander Ross - Goodbye Bolero": 0,
+   "Clara Berry And Wooldog - Waltz For My Victims": 0,
+   "Fergessen - Nos Palpitants": 0,
+   "James May - On The Line": 0,
+   "Johnny Lokke - Promises & Lies": 0,
+   "Leaf - Summerghost": 1,
+   "Meaxic - Take A Step": 1,
+   "Patrick Talbot - A Reason To Leave": 0,
+   "Skelpolu - Human Mistakes": 75,
+   "Traffic Experiment - Sirens": 19,
+   "Triviul - Angelsaint": 173,
+   "Young Griffo - Pennies": 0
+  }
+ }
+}

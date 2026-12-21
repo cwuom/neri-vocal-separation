@@ -64,6 +64,7 @@ How to read it:
 | E71 | The same recipe without ShareAlike tracks | GTSinger and M4Singer are CC BY-NC-SA, so FMA tracks under CC BY-SA must not be in the same training. Stages after `mhh` were trained again: `e60c`, within 0.03 dB of `e60` on every listening measure. This is `nvs-p-v5` |
 | E73 | A loss on the complex error of sustained partials | No difference to the control run with the same number of steps. Set to 20 % of the main gradient at the output, the new loss had only about 9 % at the masks and hardly fell in training. Relaxing the hole penalty keeps 0.1 dB more of the instruments and leaves as much more voice in. Neither passed |
 | E77 | Why v5 sounds better | See [report.md](report.md) |
+| E78 | All stages measured again with the same tools | `mhh` helps held notes most, `e45c_dip` the treble, and the last stage gives part of the gain back for a cleaner result. See Section 5.6 of [report.md](report.md) |
 
 ## Lessons that are not tied to this model
 
