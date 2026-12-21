@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this code, the method or the released models in research, please cite it as below.
+title: "Neri Vocal Separation: On-Device Separation of Vocals and Accompaniment"
+abstract: >-
+  Removes the vocals of a song in real time on a phone. A pruned Mel-Band
+  RoFormer is fine-tuned to lose less accompaniment under the voice at the same
+  size and cost. Contains data preparation, training, evaluation with paired
+  statistics, export, and the CPU and Qualcomm NPU runtimes used in the
+  NeriPlayer app.
+type: software
+authors:
+  - alias: cwuom
+    website: "https://github.com/cwuom"
+repository-code: "https://github.com/cwuom/neri-vocal-separation"
+license: GPL-3.0-only
+version: 5.0.0
+date-released: "2026-12-22"
+keywords:
+  - music source separation
+  - singing voice separation
+  - karaoke
+  - music information retrieval
+  - knowledge distillation
+  - on-device inference

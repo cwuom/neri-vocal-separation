@@ -1,0 +1,112 @@
+--- a/htp-ctx.h
++++ b/htp-ctx.h
+@@ -81,6 +81,7 @@
+ 
+     uint32_t               n_threads;
+     uint32_t               n_hvx;
++    uint32_t               power_mode;      // profile requested by the host, held only while there is work
+     struct fastdiv_values  n_hvx_div;
+ 
+     int                    thread_id;
+--- a/main.c
++++ b/main.c
+@@ -438,7 +438,37 @@
+ };
+ 
+ #undef HTP_POWER_PROFILE_ENTRY
++
++// Request the clocks of the session's power profile, or let them drop and allow sleep while idle.
++// HVX and HMX stay powered: the worker threads keep their contexts between batches.
++static int htp_set_clocks(struct htp_context * ctx, bool busy) {
++    const struct htp_power_profile * pwr = &htp_power_profiles[ctx->power_mode];
++    HAP_power_request_t request;
++    memset(&request, 0, sizeof(request));
++
++    request.type                              = HAP_power_set_DCVS_v3;
++    request.dcvs_v3.set_dcvs_enable           = TRUE;
++    request.dcvs_v3.dcvs_enable               = busy ? pwr->dcvs_enable : TRUE;
++    request.dcvs_v3.set_bus_params            = TRUE;
++    request.dcvs_v3.bus_params.min_corner     = busy ? pwr->bus_min_corner : HAP_DCVS_VCORNER_DISABLE;
++    request.dcvs_v3.bus_params.max_corner     = busy ? pwr->bus_max_corner : HAP_DCVS_VCORNER_SVS2;
++    request.dcvs_v3.bus_params.target_corner  = busy ? pwr->bus_target_corner : HAP_DCVS_VCORNER_SVS2;
++    request.dcvs_v3.set_core_params           = TRUE;
++    request.dcvs_v3.core_params.min_corner    = busy ? pwr->core_min_corner : HAP_DCVS_VCORNER_DISABLE;
++    request.dcvs_v3.core_params.max_corner    = busy ? pwr->core_max_corner : HAP_DCVS_VCORNER_SVS2;
++    request.dcvs_v3.core_params.target_corner = busy ? pwr->core_target_corner : HAP_DCVS_VCORNER_SVS2;
++    request.dcvs_v3.set_sleep_disable         = TRUE;
++    request.dcvs_v3.sleep_disable             = busy ? pwr->sleep_disable : FALSE;
+ 
++#if (__HEXAGON_ARCH__ >= 79)
++    HAP_set_dcvs_v3_protected_bus_corners(&request, busy ? 1 : 0);
++    if (ctx->power_mode >= HTP_POWER_MODE_HIGH_PERFORMANCE) {
++        HAP_set_ddr_perf_mode(&request, busy ? 1 : 0);
++    }
++#endif
++    return HAP_power_set((void *) ctx, &request);
++}
++
+ AEEResult htp_iface_start(remote_handle64 handle, uint32_t sess_id, uint64_t dsp_queue_id, uint32_t n_hvx, uint32_t n_hmx, uint64_t vtcm_size, uint64_t max_vmem, uint32_t power_mode) {
+     struct htp_handle * h = (struct htp_handle *) handle;
+     if (!h) {
+@@ -593,36 +623,14 @@
+     }
+ 
+     // DCVS setup
++    ctx->power_mode = power_mode;
++    if ((err = htp_set_clocks(ctx, false)) != 0) {
++        htp_iface_stop(handle);
++        return err;
++    }
+     {
+         HAP_power_request_t request;
+         memset(&request, 0, sizeof(request));
+-
+-        request.type                              = HAP_power_set_DCVS_v3;
+-        request.dcvs_v3.set_dcvs_enable           = TRUE;
+-        request.dcvs_v3.dcvs_enable               = pwr->dcvs_enable;
+-        request.dcvs_v3.set_bus_params            = TRUE;
+-        request.dcvs_v3.bus_params.min_corner     = pwr->bus_min_corner;
+-        request.dcvs_v3.bus_params.max_corner     = pwr->bus_max_corner;
+-        request.dcvs_v3.bus_params.target_corner  = pwr->bus_target_corner;
+-        request.dcvs_v3.set_core_params           = TRUE;
+-        request.dcvs_v3.core_params.min_corner    = pwr->core_min_corner;
+-        request.dcvs_v3.core_params.max_corner    = pwr->core_max_corner;
+-        request.dcvs_v3.core_params.target_corner = pwr->core_target_corner;
+-        request.dcvs_v3.set_sleep_disable         = TRUE;
+-        request.dcvs_v3.sleep_disable             = pwr->sleep_disable;
+-
+-#if (__HEXAGON_ARCH__ >= 79)
+-        HAP_set_dcvs_v3_protected_bus_corners(&request, 1);
+-        if (power_mode >= HTP_POWER_MODE_HIGH_PERFORMANCE) {
+-            HAP_set_ddr_perf_mode(&request, 1);
+-        }
+-#endif
+-        if ((err = HAP_power_set((void *) ctx, &request)) != 0) {
+-            htp_iface_stop(handle);
+-            return err;
+-        }
+-
+-        memset(&request, 0, sizeof(request));
+         request.type         = HAP_power_set_HVX;
+         request.hvx.power_up = TRUE;
+         if ((err = HAP_power_set((void *) ctx, &request)) != 0) {
+@@ -1471,6 +1479,9 @@
+ 
+     uint32_t poll_count = DSPQUEUE_POLL_COUNT;
+ 
++    if ((err = htp_set_clocks(ctx, true)) != 0) {
++        FARF(ERROR, "cannot raise clocks: 0x%08x", (unsigned) err);
++    }
+     vtcm_acquire(ctx);
+ 
+     while (!atomic_load(&ctx->vtcm_needs_release) && !atomic_load(&ctx->killed)) {
+@@ -1507,6 +1518,9 @@
+     }
+ 
+     vtcm_release(ctx);
++    if ((err = htp_set_clocks(ctx, false)) != 0) {
++        FARF(ERROR, "cannot lower clocks: 0x%08x", (unsigned) err);
++    }
+ }
+ 
+ static void htp_packet_callback(dspqueue_t queue, int error, void * context) {

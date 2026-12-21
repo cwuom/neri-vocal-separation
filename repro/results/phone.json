@@ -1,0 +1,177 @@
+{
+ "window_seconds": 7.68,
+ "note": "All measured on released Ultra graphs of the same size and structure as nvs-p-v5 (nvs-p-v2 or nvs-p-v4 weights). Speed and energy depend on the graph, not on the weight values. Phones unplugged with the screen off for energy; energy is the extra energy of the whole phone over idle.",
+ "speed_ms_per_window": [
+  {
+   "phone": "OnePlus 15",
+   "runtime": "CPU, 1 thread",
+   "ms": [
+    1819.5,
+    1818.2,
+    1818.3,
+    1819.7
+   ]
+  },
+  {
+   "phone": "OnePlus 15",
+   "runtime": "CPU, 2 threads",
+   "ms": [
+    1321.5,
+    1320.1,
+    1321.9,
+    1324.2
+   ]
+  },
+  {
+   "phone": "OnePlus 15",
+   "runtime": "NPU",
+   "ms": [
+    572.3,
+    572.1,
+    571.5,
+    572.7
+   ]
+  },
+  {
+   "phone": "Xiaomi 14 Pro",
+   "runtime": "CPU, 1 thread",
+   "ms": [
+    3787.9,
+    3771.0,
+    3761.1
+   ]
+  },
+  {
+   "phone": "Xiaomi 14 Pro",
+   "runtime": "CPU, 2 threads",
+   "ms": [
+    2472.8,
+    2461.6,
+    2462.9
+   ]
+  },
+  {
+   "phone": "Xiaomi 14 Pro",
+   "runtime": "NPU",
+   "ms": [
+    811.6,
+    807.6
+   ]
+  }
+ ],
+ "energy_j_per_audio_second": [
+  {
+   "phone": "OnePlus 15",
+   "runtime": "CPU, 1 thread",
+   "j": [
+    0.504,
+    0.509
+   ]
+  },
+  {
+   "phone": "OnePlus 15",
+   "runtime": "NPU, at playback speed",
+   "j": [
+    0.231,
+    0.189
+   ]
+  },
+  {
+   "phone": "OnePlus 15",
+   "runtime": "NPU, without pauses",
+   "j": [
+    0.21,
+    0.213
+   ]
+  },
+  {
+   "phone": "Xiaomi 14 Pro",
+   "runtime": "CPU, 1 thread",
+   "j": [
+    2.222,
+    2.15
+   ]
+  },
+  {
+   "phone": "Xiaomi 14 Pro",
+   "runtime": "CPU, 2 threads",
+   "j": [
+    1.932,
+    1.861
+   ]
+  },
+  {
+   "phone": "Xiaomi 14 Pro",
+   "runtime": "NPU, at playback speed",
+   "j": [
+    0.396,
+    0.44
+   ]
+  }
+ ],
+ "npu_operator_ms": {
+  "note": "OnePlus 15, per window, operator timing on; the mean of the last two of the timed runs",
+  "groups": [
+   "band attention (52 keys)",
+   "local time attention (128 keys)",
+   "other attention (192 and 384 keys)",
+   "all other operators"
+  ],
+  "before": [
+   108.1,
+   61.9,
+   45.4,
+   288.6
+  ],
+  "after": [
+   54.6,
+   61.7,
+   44.9,
+   282.8
+  ]
+ },
+ "npu_new_kernel_ms_per_window": {
+  "note": "OnePlus 15, weights of the predecessor e60, three interleaved rounds",
+  "before": [
+   537,
+   524,
+   516
+  ],
+  "after": [
+   456,
+   463,
+   455
+  ]
+ },
+ "cpu_sme1_packing": {
+  "note": "OnePlus 15, one thread, per window, two rounds",
+  "cycles_g_before": [
+   4.38,
+   4.37
+  ],
+  "cycles_g_after": [
+   4.06,
+   4.06
+  ],
+  "instructions_g_before": 14.28,
+  "instructions_g_after": 11.33
+ },
+ "quantization_db_below_output": {
+  "note": "Difference from the 32-bit PyTorch model, one window of public music each (piano, electric guitar, synthesizer); larger is closer",
+  "clips": [
+   "piano",
+   "electric guitar",
+   "synthesizer"
+  ],
+  "cpu_8bit": [
+   39.7,
+   38.3,
+   37.6
+  ],
+  "npu_16bit": [
+   64.8,
+   64.6,
+   63.6
+  ]
+ }
+}

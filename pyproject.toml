@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neri-vocal-separation"
+version = "0.1.0"
+description = "On-device vocal separation for phones: training, evaluation, export and NPU runtime"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+dependencies = ["torch>=2.6", "numpy", "soundfile>=0.13", "soxr"]
+
+[project.optional-dependencies]
+train = ["einops", "librosa", "rotary-embedding-torch", "PyYAML", "safetensors"]      # the Ultra tier model code needs these too
+teacher = ["einops", "librosa", "rotary-embedding-torch", "PyYAML", "beartype"]
+export = ["executorch==1.6.0", "torchao==0.18.0", "gguf"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["nvs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

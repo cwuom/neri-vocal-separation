@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv*/
+.DS_Store
+/build/
+/data/
+/export/
+/release/
+/results/
+/runs/
+/third_party/msst/
+/third_party/et-android/

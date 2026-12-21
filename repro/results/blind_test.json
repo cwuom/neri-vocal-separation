@@ -1,0 +1,82 @@
+{
+ "note": "One listener, 12 songs, one 12 s excerpt each, reference / A / B, loudness matched, order balanced. The compared model is e60, a predecessor trained with the same recipe but with ShareAlike tracks, not the released nvs-p-v5. Audio rendered by PyTorch on a PC.",
+ "excerpts": [
+  {
+   "choice": "e60",
+   "window": "random",
+   "vocal_sdr_e60": 17.75,
+   "vocal_sdr_v4": 17.38
+  },
+  {
+   "choice": "e60",
+   "window": "largest",
+   "vocal_sdr_e60": 8.11,
+   "vocal_sdr_v4": 8.01
+  },
+  {
+   "choice": "e60",
+   "window": "largest",
+   "vocal_sdr_e60": 9.18,
+   "vocal_sdr_v4": 9.21
+  },
+  {
+   "choice": "e60",
+   "window": "random",
+   "vocal_sdr_e60": 11.4,
+   "vocal_sdr_v4": 11.4
+  },
+  {
+   "choice": "tie",
+   "window": "largest",
+   "vocal_sdr_e60": 9.73,
+   "vocal_sdr_v4": 9.6
+  },
+  {
+   "choice": "e60",
+   "window": "largest",
+   "vocal_sdr_e60": 14.82,
+   "vocal_sdr_v4": 14.76
+  },
+  {
+   "choice": "tie",
+   "window": "random",
+   "vocal_sdr_e60": 12.28,
+   "vocal_sdr_v4": 12.23
+  },
+  {
+   "choice": "e60",
+   "window": "largest",
+   "vocal_sdr_e60": 9.82,
+   "vocal_sdr_v4": 9.78
+  },
+  {
+   "choice": "e60",
+   "window": "random",
+   "vocal_sdr_e60": 9.61,
+   "vocal_sdr_v4": 9.53
+  },
+  {
+   "choice": "e60",
+   "window": "largest",
+   "vocal_sdr_e60": 12.83,
+   "vocal_sdr_v4": 12.84
+  },
+  {
+   "choice": "e60",
+   "window": "random",
+   "vocal_sdr_e60": 8.08,
+   "vocal_sdr_v4": 7.85
+  },
+  {
+   "choice": "e60",
+   "window": "random",
+   "vocal_sdr_e60": 11.06,
+   "vocal_sdr_v4": 10.84
+  }
+ ],
+ "repeats": {
+  "consistent": 2,
+  "preferred_once_then_tie": 1,
+  "reversed": 0
+ }
+}
