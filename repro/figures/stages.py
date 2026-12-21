@@ -24,7 +24,7 @@ def main() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(TWO, 2.75))
     spec = (("a", "missing_db", "added_db", "missing accompaniment (dB)", "added energy (dB)", "Mean level errors"),
             ("b", "weakened_pct", "excess_low_db", "weakened cells (%)", "excess, 100 to 2000 Hz (dB)", "Held notes and excess"),
-            ("c", "leaked_half_seconds", "sdr_vocals", "leaked half seconds", "vocal SDR (dB)", "Leaked phrases and SDR"))
+            ("c", "leaked_half_seconds", "sdr_vocals", "leaked half seconds", "vocal SDR (dB)", "Leaks and SDR"))
     names = {"base": "public base", "e60c": "e60c = nvs-p-v5", "v4": "nvs-p-v4"}
     for ax, (letter, kx, ky, xl, yl, title) in zip(axes, spec):
         xy = lambda n: (d[n][kx], d[n][ky])
