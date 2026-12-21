@@ -166,7 +166,17 @@ The letter `c` marks stages that were trained again without ShareAlike tracks. T
 
 As a rough guide, `e60` and `e60c` are two trainings of the last stages on slightly different data. They differ by 0.005 dB in mean SDR on the validation songs, and by at most 0.03 dB in the listening measures.
 
-The training code here was translated and cleaned up after the release. On random input all losses and the discriminator give bit-identical results to the original, and 49 training windows drawn with the old and the new code were equal in every field.
+The training code here was translated and cleaned up after the release. On random input all losses and the discriminator give bit-identical results to the original, and 49 training windows drawn with the old and the new code were equal in every field. We also ran short trainings of five stages with the same seed, twice with the original scripts and once with the ones here, and compared the weights:
+
+| Stage | Steps | Moved from the start | Original against original | Original against this code |
+|---|---|---|---|---|
+| `ab6_local` | 8 | 0.160 | 0.0176 | 0.0176 |
+| `e38_adv` | 8 | 0.182 | 0.0154 | 0.0154 |
+| `e43_gap` | 4 | 0.0079 | 0.00070 | 0.00071 |
+| `e45c_dip` | 4 | 0.0078 | 0.00082 | 0.00083 |
+| `e60c` | 12 | 0.064 | 0.0037 | 0.0038 |
+
+The numbers are Euclidean distances over all weights of the model (EMA weights where a stage keeps them). The new scripts differ from the original ones by as much as the original ones differ from themselves. This covers the first steps only. We have not repeated the whole recipe with the code in this repository.
 
 ## 5. Evaluate
 
