@@ -111,7 +111,11 @@ Nobody outside the project has repeated the results yet.
 
 ## Cite
 
-See [CITATION.cff](CITATION.cff), or use "Cite this repository" on GitHub.
+See [CITATION.cff](CITATION.cff), or use "Cite this repository" on GitHub. Version 5.0.0 is archived on Zenodo:
+
+> cwuom. *Neri Vocal Separation: On-Device Separation of Vocals and Accompaniment* (version 5.0.0). Zenodo, 2026. [doi:10.5281/zenodo.25507511](https://doi.org/10.5281/zenodo.25507511)
+
+[doi:10.5281/zenodo.25507510](https://doi.org/10.5281/zenodo.25507510) always leads to the newest version.
 
 ## Licence
 
